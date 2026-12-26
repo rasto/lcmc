@@ -1,0 +1,18 @@
+<resource_status>
+  <resource id="res_ip" managed="managed">
+    <started>node1</started>
+    <scores>
+      <score host="node1" score="100"/>
+      <score host="node2" score="-INFINITY"/>
+    </scores>
+  </resource>
+  <resource id="ms_drbd" managed="unmanaged">
+    <started>node1</started>
+    <Started>node2</Started>
+    <Promoted>node1</Promoted>
+    <master>node3</master>
+    <unpromoted>node2</unpromoted>
+    <slave>node4</slave>
+  </resource>
+  <resource id="res_stopped" managed="managed"/>
+</resource_status>

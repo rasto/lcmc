@@ -1,0 +1,114 @@
+provider: heartbeat
+master:
+ra-name: IPaddr2
+<?xml version="1.0"?>
+<!DOCTYPE resource-agent SYSTEM "ra-api-1.dtd">
+<resource-agent name="IPaddr2">
+<version>1.0</version>
+<longdesc lang="en">Manages virtual IPv4 addresses.</longdesc>
+<shortdesc lang="en">Manages virtual IPv4 addresses</shortdesc>
+<parameters>
+<parameter name="ip" unique="1" required="1">
+<longdesc lang="en">The IPv4 address to be configured.</longdesc>
+<shortdesc lang="en">IPv4 address</shortdesc>
+<content type="string" default="" />
+</parameter>
+<parameter name="nic" unique="0">
+<longdesc lang="en">The base network interface.</longdesc>
+<shortdesc lang="en"> </shortdesc>
+<content type="string" default="eth0"/>
+</parameter>
+<parameter name="cidr_netmask">
+<shortdesc lang="en">CIDR netmask</shortdesc>
+<content type="integer" default=""/>
+</parameter>
+<parameter name="force_stop">
+<shortdesc lang="en">Force stop</shortdesc>
+<content type="boolean" default="0"/>
+</parameter>
+<parameter name="lvs_support">
+<content type="boolean" default="yes"/>
+</parameter>
+<parameter name="unique_clone_address">
+<content type="boolean" default="Yes"/>
+</parameter>
+<parameter name="flush_routes">
+<content type="boolean" default="True"/>
+</parameter>
+</parameters>
+<actions>
+<action name="start"   timeout="20s" />
+<action name="stop"    timeout="5" />
+<action name="status " timeout="20s" />
+<action name="monitor" depth="0" timeout="20s" interval="10s" start-delay="1m" role="Slave" />
+</actions>
+</resource-agent>
+provider: heartbeat
+master:
+ra-name: external/ipmi
+<resource-agent name="external/ipmi" class="stonith">
+<version>2.0</version>
+<shortdesc lang="en">IPMI STONITH device</shortdesc>
+<parameters>
+<parameter name="hostname" required="1">
+<content type="string"/>
+</parameter>
+<parameter name="hostlist">
+<content type="string"/>
+</parameter>
+<parameter name="verbose">
+<content type="boolean"/>
+</parameter>
+<parameter name="action">
+<content type="string" default="reboot"/>
+</parameter>
+</parameters>
+<actions>
+<action name="on"/>
+<action name="off"/>
+<action name="reboot"/>
+</actions>
+</resource-agent>
+provider: pacemaker
+master:
+ra-name: ping
+<resource-agent name="ping">
+<parameters>
+<parameter name="host_list">
+<content type="string" default=""/>
+</parameter>
+<parameter name="multiplier">
+<content type="integer" default="1"/>
+</parameter>
+</parameters>
+</resource-agent>
+provider: pacemaker
+master: Stateful
+ra-name: Stateful
+<resource-agent name="Stateful">
+<parameters>
+<parameter name="state">
+<content type="string" default="/var/run/Stateful"/>
+</parameter>
+</parameters>
+</resource-agent>
+provider: heartbeat
+master:
+ra-name: iSCSITarget
+<resource-agent name="iSCSITarget">
+<parameters>
+<parameter name="iqn" required="1">
+<content type="string"/>
+</parameter>
+</parameters>
+</resource-agent>
+provider: heartbeat
+master:
+ra-name: NotListed
+<resource-agent name="NotListed">
+<parameters>
+<parameter name="p">
+<content type="string"/>
+</parameter>
+</parameters>
+</resource-agent>

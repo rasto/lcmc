@@ -3,7 +3,6 @@ package lcmc.configs;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -243,9 +242,9 @@ class DistResource_redhatTest {
 
     @Test
     void rhelasShouldHaveVersionMappings() {
-        assertNotNull(rhelas.getString(
+        assertEquals("4", rhelas.getString(
                 "version:Red Hat Enterprise Linux AS release 4 (Nahant*"));
-        assertNotNull(rhelas.getString(
+        assertEquals("4_0", rhelas.getString(
                 "version:Red Hat Enterprise Linux AS release 4 (Nahant)/4"));
     }
 
@@ -334,9 +333,9 @@ class DistResource_redhatTest {
     }
 
     @Test
-    void rhels7ShouldHaveSystemctlCorosyncCommands() {
+    void rhels7ShouldUseServiceForCorosync() {
         String start = rhels7.getString("Corosync.startCorosync");
-        assertTrue(start.contains("systemctl") || start.contains("service"),
-                "RHEL7 should use systemctl or service for Corosync");
+        assertTrue(start.contains("service corosync start"),
+                "RHEL7 should use service for Corosync");
     }
 }

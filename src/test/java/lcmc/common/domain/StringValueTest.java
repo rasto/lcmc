@@ -28,22 +28,22 @@ final class StringValueTest {
     @Test
     void testCompareToFunction() {
         final StringValue sv = new StringValue("bb");
-        assertThat(2).isEqualTo(sv.compareTo(null));
-        assertThat(2).isEqualTo(sv.compareTo(new StringValue(null)));
-        assertThat(2).isEqualTo(sv.compareTo(new StringValue("")));
-        assertThat(0).isEqualTo(sv.compareTo(new StringValue("bb")));
-        assertThat(1).isEqualTo(sv.compareTo(new StringValue("ba")));
-        assertThat(-1).isEqualTo(sv.compareTo(new StringValue("bc")));
-        assertThat(-2).isEqualTo(sv.compareTo(new StringValue("bd")));
+        assertThat(sv.compareTo(null)).isEqualTo(2);
+        assertThat(sv.compareTo(new StringValue(null))).isEqualTo(2);
+        assertThat(sv.compareTo(new StringValue(""))).isEqualTo(2);
+        assertThat(sv.compareTo(new StringValue("bb"))).isEqualTo(0);
+        assertThat(sv.compareTo(new StringValue("ba"))).isEqualTo(1);
+        assertThat(sv.compareTo(new StringValue("bc"))).isEqualTo(-1);
+        assertThat(sv.compareTo(new StringValue("bd"))).isEqualTo(-2);
     }
 
     @Test
     void testCompareToFunctionWithNull() {
         final StringValue sv = new StringValue(null);
-        assertThat(0).isEqualTo(sv.compareTo(null));
-        assertThat(0).isEqualTo(sv.compareTo(new StringValue(null)));
-        assertThat(0).isEqualTo(sv.compareTo(new StringValue("")));
-        assertThat(-2).isEqualTo(sv.compareTo(new StringValue("bb")));
+        assertThat(sv.compareTo(null)).isEqualTo(0);
+        assertThat(sv.compareTo(new StringValue(null))).isEqualTo(0);
+        assertThat(sv.compareTo(new StringValue(""))).isEqualTo(0);
+        assertThat(sv.compareTo(new StringValue("bb"))).isEqualTo(-2);
     }
 
 }

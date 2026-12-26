@@ -20,9 +20,10 @@
 
 package lcmc.crm.ui.resource;
 
+import static lcmc.common.domain.Application.RunMode.LIVE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,12 +32,16 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import lcmc.cluster.ui.ClusterBrowser;
+import lcmc.common.domain.util.Tools;
 import lcmc.common.ui.utils.MenuFactory;
+import lcmc.common.ui.utils.MenuItems;
 import lcmc.common.ui.utils.MyMenu;
 import lcmc.common.ui.utils.MyMenuItem;
 import lcmc.common.ui.utils.UpdatableItem;
@@ -49,12 +54,10 @@ class CloneMenuTest {
     private CloneInfo cloneInfoStub;
     @Mock
     private ClusterBrowser clusterBrowserStub;
-    @Mock
-    private Service serviceStub;
+    private final Service service = new Service("Filesystem");
     @Mock
     private Host hostStub;
-    @Mock
-    private MyMenuItem menuItemStub;
+    private MenuItems menu;
     @Mock
     private MyMenu menuStub;
     @Mock
@@ -65,28 +68,65 @@ class CloneMenuTest {
     @BeforeEach
     void setUp() {
         when(cloneInfoStub.getBrowser()).thenReturn(clusterBrowserStub);
-        when(cloneInfoStub.getService()).thenReturn(serviceStub);
+        when(cloneInfoStub.getService()).thenReturn(service);
         when(clusterBrowserStub.getClusterHosts()).thenReturn(new Host[]{hostStub});
-        when(menuFactoryStub.createMenuItem(any(), any(), any(), any(), any())).thenReturn(menuItemStub);
-        when(menuFactoryStub.createMenuItem(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(menuItemStub);
         when(menuFactoryStub.createMenu(any(), any(), any())).thenReturn(menuStub);
-        when(menuItemStub.enablePredicate(any())).thenReturn(menuItemStub);
-        when(menuItemStub.visiblePredicate(any())).thenReturn(menuItemStub);
-        when(menuItemStub.predicate(any())).thenReturn(menuItemStub);
-        when(menuItemStub.addAction(any())).thenReturn(menuItemStub);
         when(menuStub.enablePredicate(any())).thenReturn(menuStub);
+        when(hostStub.getName()).thenReturn("node1");
+        menu = new MenuItems(menuFactoryStub, true);
+    }
+
+    private String stopLabel() {
+        return Tools.getString("ClusterBrowser.Hb.MigrateFromResource") + " node1 (stop)";
     }
 
     @Test
-    void menuShouldHaveItems() {
+    void ordinaryCloneHasOnlyStandardMigration() {
         final List<UpdatableItem> items = cloneMenu.getPulldownMenu(cloneInfoStub);
+        final String label = Tools.getString("ClusterBrowser.Hb.MigrateFromResource") + " node1";
+        final MyMenuItem migrate = menu.find(items, label);
+        when(clusterBrowserStub.getDCHost()).thenReturn(hostStub);
+        MenuItems.click(migrate, label);
+        verify(cloneInfoStub).migrateFromResource(hostStub, "node1", LIVE);
+        menu.assertAbsent(items, stopLabel());
+    }
 
-        verify(menuItemStub, times(3)).predicate(any());
-        verify(menuItemStub, times(4)).visiblePredicate(any());
-        verify(menuItemStub, times(9)).enablePredicate(any());
-        verify(menuItemStub, times(11)).addAction(any());
-        verify(menuStub, times(4)).enablePredicate(any());
-        verify(menuStub, times(3)).onUpdate(any());
-        assertThat(items).hasSize(15);
+    @ParameterizedTest
+    @CsvSource({
+        "true, false, true, NODE1, true",
+        "true, false, true, node2, false",
+        "false, false, true, node1, false",
+        "true, true, true, node1, false",
+        "true, false, false, node1, false",
+        "true, false, true, '', false",
+        "true, false, true, , false"
+    })
+    void stopMigrationRequiresHealthyClusterAndLocalInstance(boolean online, boolean failed,
+            boolean available, String node, boolean visible) {
+        service.setMaster(true);
+        final MyMenuItem item = menu.find(cloneMenu.getPulldownMenu(cloneInfoStub), stopLabel());
+        service.setRemoved(!available);
+        when(hostStub.isCrmStatusOk()).thenReturn(online);
+        if (online) {
+            when(cloneInfoStub.getRunningOnNodes(LIVE)).thenReturn(node == null ? null :
+                    node.isEmpty() ? List.of() : List.of("node3", node));
+            if (node != null && !node.isEmpty()) {
+                when(clusterBrowserStub.crmStatusFailed()).thenReturn(failed);
+            }
+        }
+        assertThat(MenuItems.visibility(item).check()).isEqualTo(visible);
+    }
+
+    @Test
+    void stopMigrationUsesCurrentRoleAndController() {
+        service.setMaster(true);
+        final MyMenuItem item = menu.find(cloneMenu.getPulldownMenu(cloneInfoStub), stopLabel());
+        final Host controller = mock(Host.class);
+        when(clusterBrowserStub.getDCHost()).thenReturn(controller);
+        MenuItems.click(item, stopLabel());
+        verify(cloneInfoStub).superMigrateFromResource(controller, "node1", LIVE);
+        service.setMaster(false);
+        MenuItems.click(item, stopLabel());
+        verify(cloneInfoStub).migrateFromResource(controller, "node1", LIVE);
     }
 }

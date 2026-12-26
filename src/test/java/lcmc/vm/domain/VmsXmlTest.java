@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 import lcmc.common.domain.StringValue;
+import lcmc.common.domain.Unit;
 
 
 class VmsXmlTest {
@@ -79,5 +80,32 @@ class VmsXmlTest {
         assertThat(VmsXml.convertToKilobytes(null)).isEqualTo(-1);
         assertThat(VmsXml.convertToKilobytes(new StringValue("P"))).isEqualTo(-1);
         assertThat(VmsXml.convertToKilobytes(new StringValue("-3"))).isEqualTo(-1);
+    }
+
+    @Test
+    void shouldNotConvertToKilobytesWithUnknownUnit() {
+        assertThat(VmsXml.convertToKilobytes(new StringValue("5", new Unit("X", "X", "X", "X")))).isEqualTo(-1);
+        assertThat(VmsXml.convertToKilobytes(new StringValue("5", new Unit("m", "m", "m", "m")))).isEqualTo(5120);
+    }
+
+    @Test
+    void shouldReturnConfigNameForDomainType() {
+        assertThat(VmsXml.getConfigName("xen", "dom1")).isEqualTo("/etc/xen/vm/dom1.xml");
+        assertThat(VmsXml.getConfigName("lxc", "dom1")).isEqualTo("/etc/libvirt/lxc/dom1.xml");
+        assertThat(VmsXml.getConfigName("kvm", "dom1")).isEqualTo("/etc/libvirt/qemu/dom1.xml");
+        assertThat(VmsXml.getConfigName(null, "dom1")).isEqualTo("/etc/libvirt/qemu/dom1.xml");
+    }
+
+    @Test
+    void shouldReturnGraphicsDisplayName() {
+        assertThat(VmsXml.graphicsDisplayName("vnc", "5901", null)).isEqualTo("vnc : 5901");
+        assertThat(VmsXml.graphicsDisplayName("vnc", "-1", null)).isEqualTo("vnc : auto");
+        assertThat(VmsXml.graphicsDisplayName("sdl", null, ":0.0")).isEqualTo("sdl (:0.0)");
+        assertThat(VmsXml.graphicsDisplayName("spice", "5900", null)).isEqualTo("unknown");
+    }
+
+    @Test
+    void shouldReturnUnitsFromKiBytesToPiBytes() {
+        assertThat(VmsXml.getUnits()).extracting(Unit::getShortName).containsExactly("K", "M", "G", "T", "P");
     }
 }

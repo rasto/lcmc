@@ -1,0 +1,25 @@
+<metadata>
+  <resource-agent name="pengine">
+    <parameters>
+      <parameter name="no-quorum-policy" unique="0">
+        <longdesc lang="en">What to do when the cluster does not have quorum.</longdesc>
+        <content type="enum" default="stop"/>
+      </parameter>
+      <parameter name="stonith-timeout">
+        <content type="time" default="60s"/>
+      </parameter>
+      <parameter name="cluster-delay">
+        <content type="time" default="abc"/>
+      </parameter>
+      <parameter name="new-param" required="1">
+        <content type="boolean" default="true"/>
+      </parameter>
+      <parameter name="int-param">
+        <content type="integer" default="(null)"/>
+      </parameter>
+      <parameter name="expected-quorum-votes">
+        <content type="integer" default="2"/>
+      </parameter>
+    </parameters>
+  </resource-agent>
+</metadata>

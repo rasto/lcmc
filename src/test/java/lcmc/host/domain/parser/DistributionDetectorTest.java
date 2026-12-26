@@ -201,7 +201,6 @@ class DistributionDetectorTest {
     private static Stream<Arguments> parametersForDistVersionShouldBeReturned() {
         return Stream.of(Arguments.of("LENNY", "debian", "5.0.8"), Arguments.of("SQUEEZE", "debian", "6.0"),
                 Arguments.of("5", "redhat", "CentOS release 5.5 (Final)"),
-                Arguments.of("5", "redhat", "CentOS release 5.5 (Final)"),
                 Arguments.of("6", "redhatenterpriseserver", "Red Hat Enterprise Linux Server release 6.0 (Santiago)"),
                 Arguments.of("5", "redhatenterpriseserver", "Red Hat Enterprise Linux Server release 5.5 (Tikanga)"),
                 /* maverick */

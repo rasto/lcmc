@@ -84,12 +84,6 @@ class DistResourceAllDistributionsTest {
 
     @ParameterizedTest(name = "{1}")
     @MethodSource("allDistributions")
-    void shouldExtendListResourceBundle(ListResourceBundle bundle, String expectedSupport) {
-        assertTrue(bundle instanceof ListResourceBundle);
-    }
-
-    @ParameterizedTest(name = "{1}")
-    @MethodSource("allDistributions")
     void shouldHaveCorrectSupportValue(ListResourceBundle bundle, String expectedSupport) {
         assertEquals(expectedSupport, bundle.getString("Support"));
     }
@@ -190,19 +184,6 @@ class DistResourceAllDistributionsTest {
 
     @ParameterizedTest(name = "{1}")
     @MethodSource("allDistributions")
-    void stringValuesShouldNotBeNull(ListResourceBundle bundle, String expectedSupport) {
-        Object[][] contents = getContents(bundle);
-        for (Object[] entry : contents) {
-            String key = (String) entry[0];
-            Object value = entry[1];
-            if (value instanceof String) {
-                assertNotNull(value, expectedSupport + ": string value for '" + key + "' should not be null");
-            }
-        }
-    }
-
-    @ParameterizedTest(name = "{1}")
-    @MethodSource("allDistributions")
     void listValuesShouldContainOnlyStrings(ListResourceBundle bundle, String expectedSupport) {
         Object[][] contents = getContents(bundle);
         for (Object[] entry : contents) {
@@ -291,7 +272,7 @@ class DistResourceAllDistributionsTest {
 
     @ParameterizedTest(name = "{1}")
     @MethodSource("distributionsWithVersionKeys")
-    void versionMappingValuesShouldBeNonEmpty(ListResourceBundle bundle, String name) {
+    void versionMappingKeysShouldHaveNonEmptyPattern(ListResourceBundle bundle, String name) {
         Object[][] contents = getContents(bundle);
         for (Object[] entry : contents) {
             String key = (String) entry[0];

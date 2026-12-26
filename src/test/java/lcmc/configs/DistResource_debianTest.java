@@ -174,8 +174,9 @@ class DistResource_debianTest {
 
     @Test
     void debianEtchShouldHaveHeartbeatInstall() {
-        String text = debianEtch.getString("HbPmInst.install.text.1");
-        assertNotNull(text);
+        assertEquals("apt-get install: HB 2.0.x (obsolete)", debianEtch.getString("HbPmInst.install.text.1"));
+        assertTrue(debianEtch.getString("HbPmInst.install.1").contains("heartbeat-2"),
+                "HbPmInst should install heartbeat-2");
     }
 
     // --- DistResource_debian_LENNY ---

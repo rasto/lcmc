@@ -17,6 +17,7 @@
         <iss.file>scripts/lcmc.iss</iss.file>
         <rpm.wrapper.script>scripts/lcmc</rpm.wrapper.script>
         <junit.category.exclude>GuiTest, IntegrationTest</junit.category.exclude>
+        <skipITs>true</skipITs>
         <spring.version>5.3.5</spring.version>
         <maven.build.timestamp.format>MMM d yyyy</maven.build.timestamp.format>
         <release>${project.version}</release>
@@ -32,6 +33,7 @@
             <id>IntegrationTests</id>
             <properties>
                 <junit.category.exclude>GuiTest</junit.category.exclude>
+                <skipITs>false</skipITs>
             </properties>
         </profile>
     </profiles>

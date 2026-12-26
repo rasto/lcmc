@@ -1,0 +1,42 @@
+# Distribution, reported release, expected release identifier
+unknown,unknown,unknown
+debian,unknown,unknown
+debian,3.1,3
+debian,4.0,ETCH
+debian,5.0,LENNY
+debian,6.0,SQUEEZE
+debian,8.11,JESSIE
+fedora,unknown,unknown
+openfiler,unknown,unknown
+openfiler,Openfiler NSA 2.3,2
+redhat,unknown,unknown
+redhat,CentOS release 5.11,5
+redhat,CentOS Linux release 6.10,6
+redhat,CentOS Linux release 7.9,7
+redhat,Rocky Linux release 8.9,8
+redhat,AlmaLinux release 9.3,9
+redhatenterpriseas,unknown,unknown
+redhatenterpriseas,Red Hat Enterprise Linux AS release 4 (Nahant),4
+redhatenterpriseas,Red Hat Enterprise Linux AS release 4 (Nahant)/4,4_0
+redhatenterpriseserver,unknown,unknown
+redhatenterpriseserver,Red Hat Enterprise Linux Server release 5.11,5
+redhatenterpriseserver,Red Hat Enterprise Linux Server release 6.10,6
+redhatenterpriseserver,Red Hat Enterprise Linux Server release 7.9,7
+suse,unknown,unknown
+suse,SUSE LINUX Enterprise Server 9 (i586),SLES9
+suse,SUSE Linux Enterprise Server 10 SP4,SLES10
+suse,SUSE Linux Enterprise Server 11 SP3,SLES11
+suse,openSUSE 11.1 (x86_64),OPENSUSE11_1
+suse,openSUSE 11.2 (x86_64),OPENSUSE11_2
+suse,openSUSE 11.3 (x86_64),OPENSUSE11_3
+suse,openSUSE 11.4 (x86_64),OPENSUSE11_4
+suse,openSUSE 13.2,OPENSUSE13_1
+suse,openSUSE Leap 15.5,OPENSUSE15
+ubuntu,unknown,unknown
+ubuntu,testing/unstable/6.06,DAPPER
+ubuntu,lenny/sid/8.04,HARDY
+ubuntu,lenny/sid/8.10,INTREPID
+ubuntu,5.0/9.04,JAUNTY
+ubuntu,squeeze/sid/9.10,KARMIC
+ubuntu,squeeze/sid/10.04,LUCID
+ubuntu,jessie/sid/15.04,VIVID

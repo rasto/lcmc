@@ -235,7 +235,8 @@ class DistResource_suseTest {
     @Test
     void opensuse112ShouldHaveDrbdLoad() {
         String cmd = opensuse112.getString("DRBD.load");
-        assertNotNull(cmd);
+        assertTrue(cmd.contains("allow_unsupported_modules"), "DRBD.load should allow unsupported modules");
+        assertTrue(cmd.contains("modprobe drbd"), "DRBD.load should use modprobe");
     }
 
     // --- DistResource_suse_OPENSUSE11_3 ---
@@ -255,7 +256,7 @@ class DistResource_suseTest {
     @Test
     void opensuse113ShouldHaveDrbdLoad() {
         String cmd = opensuse113.getString("DRBD.load");
-        assertNotNull(cmd);
+        assertTrue(cmd.contains("modprobe drbd"), "DRBD.load should use modprobe");
     }
 
     // --- DistResource_suse_OPENSUSE11_4 ---
@@ -289,8 +290,7 @@ class DistResource_suseTest {
     @Test
     void opensuse131ShouldUseSystemctlForCorosync() {
         String cmd = opensuse131.getString("Corosync.startCorosync");
-        assertTrue(cmd.contains("systemctl") || cmd.contains("service"),
-                "OpenSUSE 13 should use systemctl or service");
+        assertTrue(cmd.contains("systemctl"), "OpenSUSE 13 should use systemctl");
     }
 
     // --- DistResource_suse_OPENSUSE15 ---
@@ -306,19 +306,5 @@ class DistResource_suseTest {
     @Test
     void opensuse15ShouldHaveDistributionDir() {
         assertEquals("sles11", opensuse15.getString("distributiondir"));
-    }
-
-    // --- Cross-cutting SUSE tests ---
-
-    @Test
-    void allSuseVersionsShouldUseDistributiondirSles11() {
-        // All SUSE version-specific configs share the same distributiondir
-        assertEquals("sles11", opensuse111.getString("distributiondir"));
-        assertEquals("sles11", opensuse112.getString("distributiondir"));
-        assertEquals("sles11", opensuse113.getString("distributiondir"));
-        assertEquals("sles11", opensuse114.getString("distributiondir"));
-        assertEquals("sles11", opensuse131.getString("distributiondir"));
-        assertEquals("sles11", opensuse15.getString("distributiondir"));
-        assertEquals("sles11", sles11.getString("distributiondir"));
     }
 }

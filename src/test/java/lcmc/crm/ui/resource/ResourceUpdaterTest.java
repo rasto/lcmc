@@ -288,7 +288,7 @@ class ResourceUpdaterTest {
 
         //then:
         verify(groupInfo, never()).setParameters(any());
-        servicesInfo.cleanupServiceMenu(Lists.newArrayList(groupInfo));
+        verify(servicesInfo).cleanupServiceMenu(Lists.newArrayList(groupInfo));
     }
 
     @Test
@@ -488,7 +488,7 @@ class ResourceUpdaterTest {
         resourceUpdater.updateAllResources(servicesInfo, clusterBrowser, clusterStatus, RUN_MODE);
 
         //then:
-        pcmkRscSetsInfo.addColocation("constraintId1", constraintPlaceHolder);
+        verify(pcmkRscSetsInfo).addColocation("constraintId1", constraintPlaceHolder);
     }
 
     @Test
@@ -519,7 +519,7 @@ class ResourceUpdaterTest {
         resourceUpdater.updateAllResources(servicesInfo, clusterBrowser, clusterStatus, RUN_MODE);
 
         //then:
-        pcmkRscSetsInfo.addOrder("constraintId1", constraintPlaceHolder);
+        verify(pcmkRscSetsInfo).addOrder("constraintId1", constraintPlaceHolder);
     }
 
     @Test

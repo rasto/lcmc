@@ -1,0 +1,57 @@
+some preamble that is not xml
+<config file="/etc/drbd.conf">
+    <global>
+        <dialog-refresh refresh="5"/>
+        <minor-count count="64"/>
+        <disable-ip-verification/>
+        <usage-count count="no"/>
+    </global>
+    <common>
+        <section name="COMMAND">
+            <option name="OPTION3" value="common-value"/>
+        </section>
+    </common>
+    <resource name="r0">
+        <host name="host1">
+            <volume vnr="0">
+                <device minor="0">/dev/drbd0</device>
+                <disk>/dev/sda1</disk>
+                <meta-disk>internal</meta-disk>
+            </volume>
+            <address family="ipv4" port="7788">192.168.1.1</address>
+        </host>
+        <host name="host2">
+            <volume vnr="0">
+                <device minor="0"></device>
+                <disk>/dev/sdb1</disk>
+                <meta-disk index="0">/dev/sdc1</meta-disk>
+            </volume>
+            <address family="ipv6" port="7788">fd00::2</address>
+        </host>
+        <section name="COMMAND">
+            <option name="OPTION1" value="2048k"/>
+            <option name="OPTION2"/>
+            <option name="OPTION3" value="abc"/>
+        </section>
+        <section name="proxy">
+            <option name="memlimit" value="100"/>
+            <section name="plugin">
+                <option name="zlib level 9"/>
+                <option name="lzma"/>
+            </section>
+        </section>
+    </resource>
+    <resource name="r1" protocol="B">
+        proxy { memlimit 100; plugin { zlib level 9; lzma; } }
+        <host name="host1">
+            <device minor="1">/dev/drbd1</device>
+            <disk>/dev/sda2</disk>
+            <flexible-meta-disk>/dev/sdd1</flexible-meta-disk>
+            <address port="7789">10.0.0.1</address>
+            <proxy hostname="proxy1">
+                <inside port="7790">127.0.0.1</inside>
+                <outside port="7791">10.0.0.10</outside>
+            </proxy>
+        </host>
+    </resource>
+</config>

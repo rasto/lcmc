@@ -22,6 +22,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -102,14 +104,16 @@ final class ToolsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"127.0.0.1, 0.0.0.0, 0.0.0.1, 255.255.255.255, 254.255.255.255"})
+    @ValueSource(strings = {"127.0.0.1", "0.0.0.0", "0.0.0.1", "255.255.255.255", "254.255.255.255"})
     void testIsIp(final String ip) {
         assertThat(Tools.isIp(ip)).isTrue();
     }
 
     @ParameterizedTest
-    @CsvSource({"localhost, 127-0-0-1, 256.255.255.255, 255.256.255.255, 255.255.256.255, 255.255.255.256, 255.255.255.1000,"
-                + " 255.255.255.-1, 255.255.255, , 255.255.255.255.255, 127.0.0.false, 127.0.false.1, 127.false.0.1, false.0.0.1"})
+    @NullAndEmptySource
+    @ValueSource(strings = {"localhost", "127-0-0-1", "256.255.255.255", "255.256.255.255", "255.255.256.255",
+            "255.255.255.256", "255.255.255.1000", "255.255.255.-1", "255.255.255", "255.255.255.255.255", "127.0.0.false",
+            "127.0.false.1", "127.false.0.1", "false.0.0.1"})
     void testIsNotIp(final String ip) {
         assertThat(Tools.isIp(ip)).isFalse();
     }
@@ -120,7 +124,7 @@ final class ToolsTest {
     }
 
     private static Stream<Arguments> parametersForDefaultShouldBeReturned() {
-        return Stream.of(Arguments.of("", "SSH.PublicKey"), Arguments.of("", "SSH.PublicKey"), Arguments.of("22", "SSH.Port"));
+        return Stream.of(Arguments.of("", "SSH.PublicKey"), Arguments.of("22", "SSH.Port"));
     }
 
     @ParameterizedTest
@@ -144,18 +148,12 @@ final class ToolsTest {
         assertThat(Tools.getString("DrbdMC.Title")).isEqualTo("Linux Cluster Management Console");
     }
 
-    @Test
-    void testGetErrorString() {
-        final String errorString = "the same string";
-        assertThat(errorString).isEqualTo(errorString);
-    }
-
     private static Stream<Arguments> parametersForTestJoin() {
         return Stream.of(Arguments.of("a,b", ",", new String[]{"a", "b"}), Arguments.of("a", ",", new String[]{"a"}),
                 Arguments.of("", ",", new String[]{}), Arguments.of("", ",", null),
                 Arguments.of("ab", null, new String[]{"a", "b"}), Arguments.of("a,b,c", ",", new String[]{"a", "b", "c"}),
                 Arguments.of("a", ",", new String[]{"a", null}), Arguments.of("", ",", new String[]{null, null}),
-                Arguments.of("", ",", new String[]{null, null}), Arguments.of("a", ",", new String[]{"a", null, null}),
+                Arguments.of("a", ",", new String[]{"a", null, null}),
                 Arguments.of("a", ",", new String[]{null, "a", null}), Arguments.of("a", ",", new String[]{null, null, "a"}));
     }
 
@@ -170,7 +168,7 @@ final class ToolsTest {
                 Arguments.of("a", ",", new String[]{"a", "b"}, 1), Arguments.of("", ",", new String[]{"a", "b"}, 0),
                 Arguments.of("", ",", new String[]{"a", "b"}, -1), Arguments.of("", ",", null, 1),
                 Arguments.of("a", ",", new String[]{"a"}, 1), Arguments.of("", ",", new String[]{}, 2),
-                Arguments.of("", ",", null, 1), Arguments.of("a,b,c", ",", new String[]{"a", "b", "c"}, 3));
+                Arguments.of("a,b,c", ",", new String[]{"a", "b", "c"}, 3));
     }
 
     @ParameterizedTest
@@ -196,7 +194,7 @@ final class ToolsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"Rasto, rasto, Rasto, Rasto, RASTO, RASTO"})
+    @CsvSource({"Rasto, rasto", "Rasto, Rasto", "RASTO, RASTO"})
     void testUCFirst(final String expected, final String anyString) {
         assertThat(Tools.ucfirst(anyString)).isEqualTo(expected);
     }
@@ -346,13 +344,13 @@ final class ToolsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"1, -1, 0, -0, 1235, 100000000000000000, -100000000000000000"})
+    @ValueSource(strings = {"1", "-1", "0", "-0", "1235", "100000000000000000", "-100000000000000000"})
     void shouldBeNumber(final String number) {
         assertThat(Tools.isNumber(number)).isTrue();
     }
 
     @ParameterizedTest
-    @CsvSource({"0.1, 1 1, -, '', a, .5, a1344, 1344a, 13x44"})
+    @ValueSource(strings = {"0.1", "1 1", "-", "", "a", ".5", "a1344", "1344a", "13x44"})
     void shouldNotBeNumber(final String number) {
         assertThat(Tools.isNumber(number)).isFalse();
     }
@@ -381,7 +379,7 @@ final class ToolsTest {
     @ParameterizedTest
     @MethodSource("parametersForStringsShouldBeEqual")
     void stringsShouldBeEqual(final String stringOne, final String stringTwo) {
-        assertThat(stringTwo).isEqualTo(stringOne);
+        assertThat(Tools.areEqual(stringOne, stringTwo)).isTrue();
     }
 
     private static Stream<Arguments> parametersForStringsShouldNotBeEqual() {
@@ -392,12 +390,7 @@ final class ToolsTest {
     @ParameterizedTest
     @MethodSource("parametersForStringsShouldNotBeEqual")
     void stringsShouldNotBeEqual(final String stringOne, final String stringTwo) {
-        assertThat(stringOne).isNotEqualTo(stringTwo);
-    }
-
-    private Stream<Arguments> parametersForUnitShouldBeExtracted() {
-        return Stream.of(Arguments.of("10", "min", "10min"), Arguments.of("0", "s", "0s"), Arguments.of("0", "", "0"),
-                Arguments.of("5", "", "5"), Arguments.of("", "s", "s"), Arguments.of(null, null, null));
+        assertThat(Tools.areEqual(stringOne, stringTwo)).isFalse();
     }
 
     @Test
@@ -411,19 +404,19 @@ final class ToolsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"127.0.0.1, 127.0.1.1"})
+    @ValueSource(strings = {"127.0.0.1", "127.0.1.1"})
     void testIsLocalIp(final String ip) {
         assertThat(Tools.isLocalIp(ip)).isTrue();
     }
 
     @ParameterizedTest
-    @CsvSource({"127.0.0, 127.0.0.1.1, 127.0.0.a, a, a"})
+    @ValueSource(strings = {"127.0.0", "127.0.0.1.1", "127.0.0.a", "a"})
     void testIsNotLocalIp(final String ip) {
         assertThat(Tools.isLocalIp(ip)).isFalse();
     }
 
     @Test
-    void textShouldBeTrimmed() {
+    void textShouldNotBeTrimmed() {
         assertThat(Tools.trimText(null)).isNull();
         assertThat(Tools.trimText("x")).isEqualTo("x");
         final String x20 = " xxxxxxxxxxxxxxxxxxx";
@@ -431,7 +424,7 @@ final class ToolsTest {
     }
 
     @Test
-    void textShouldNotBeTrimmed() {
+    void textShouldBeTrimmed() {
         assertThat(Tools.trimText(null)).isNull();
         assertThat(Tools.trimText("x")).isEqualTo("x");
         final String x20 = " xxxxxxxxxxxxxxxxxxx";
@@ -515,7 +508,7 @@ final class ToolsTest {
     @Test
     void testGenerateVMMacAddress() {
         final String mac = Tools.generateVMMacAddress();
-        assertThat(17).isEqualTo(mac.length());
+        assertThat(mac).hasSize(17);
     }
 
     private static Stream<Arguments> parametersForNamesShouldBeTheSame() {

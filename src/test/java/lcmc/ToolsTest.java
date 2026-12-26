@@ -23,7 +23,5 @@ public class ToolsTest {
         Constructor<Tools> constructor = Tools.class.getDeclaredConstructor();
         // Assert that the constructor is private
         assertTrue(Modifier.isPrivate(constructor.getModifiers()), "Constructor should be private.");
-        // Make sure it's not accessible to prevent accidental instantiation
-        // constructor.setAccessible(true); // Don't call this in a successful test
     }
 }

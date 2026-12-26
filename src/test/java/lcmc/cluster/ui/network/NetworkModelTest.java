@@ -48,14 +48,14 @@ class NetworkModelTest {
 
     @Test
     void settingNetworkShouldUpdateTable() {
-        model.setIps(SOME_NETWORK);
+        model.setNetwork(SOME_NETWORK);
 
         assertThat(assertTableContains(SOME_NETWORK)).describedAs("table does not contain " + SOME_NETWORK).isTrue();
     }
 
     @Test
     void settingCidrShouldUpdateTable() {
-        model.setIps(SOME_CIDR);
+        model.setCidr(Integer.valueOf(SOME_CIDR));
 
         assertThat(assertTableContains(SOME_CIDR)).describedAs("table does not contain " + SOME_CIDR).isTrue();
     }
